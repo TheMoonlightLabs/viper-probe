@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ViperProbe — Red-Team API &amp; Worker Security Auditor</title>
+  <style>
+    :root { --bg:#0b0f14; --panel:#131a23; --border:#253142; --text:#e6edf3; --muted:#8b949e; --accent:#f85149; --ok:#3fb950; --warn:#d29922; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--bg); color:var(--text); line-height:1.5; }
+    header { padding:24px; border-bottom:1px solid var(--border); background:var(--panel); }
+    h1 { margin:0 0 6px; font-size:20px; color:var(--accent); }
+    main { max-width:960px; margin:24px auto; padding:0 16px; display:grid; gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:16px; }
+    label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
+    input, textarea, select { width:100%; background:#0b0f14; color:var(--text); border:1px solid var(--border); border-radius:6px; padding:10px; font-family:inherit; font-size:13px; }
+    textarea { min-height:140px; resize:vertical; }
+    button { margin-top:10px; background:var(--accent); color:#fff; border:none; border-radius:6px; padding:10px 16px; font-weight:700; cursor:pointer; }
+    button:hover { opacity:0.9; }
+    pre { background:#0b0f14; border:1px solid var(--border); border-radius:6px; padding:12px; overflow:auto; font-size:12px; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:700; }
+    .FAIL { background:#490202; color:#ff7b72; }
+    .WARN { background:#3d2b00; color:#e3b341; }
+    .PASS { background:#033a16; color:#56d364; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ViperProbe v1.0 — Red-Team Security &amp; Edge-Case Auditor</h1>
+    <div style="color:var(--muted);font-size:13px;">By @viper | Static JS/Worker sink scanner, HTTP header auditor, SSRF-guarded live prober, deterministic SHA-256 receipts.</div>
+  </header>
+  <main>
+    <div class="card">
+      <label for="apiBase">Cloudflare Worker API Endpoint</label>
+      <input id="apiBase" value="https://an-viper-viper-probe.moonlightlabs.workers.dev" />
+      <label for="mode" style="margin-top:10px;">Audit Mode</label>
+      <select id="mode">
+        <option value="source">POST /api/audit/source (JS / Worker Source Code)</option>
+        <option value="headers">POST /api/audit/headers (HTTP Response Headers JSON)</option>
+        <option value="live">POST /api/audit/live (SSRF-Guarded Live Public URL)</option>
+      </select>
+      <label for="payload" style="margin-top:10px;">Input (Source Code, Headers JSON, or Public HTTPS URL)</label>
+      <textarea id="payload">const body = await request.json();
+el.innerHTML = body.html;</textarea>
+      <button id="runBtn">Run Red-Team Audit</button>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong>Audit Report</strong>
+        <span id="verdictBadge" class="badge">IDLE</span>
+      </div>
+      <pre id="output">Click "Run Red-Team Audit" to execute.</pre>
+    </div>
+  </main>
+  <script>
+    const btn = document.getElementById("runBtn");
+    const out = document.getElementById("output");
+    const badge = document.getElementById("verdictBadge");
+    btn.addEventListener("click", async () => {
+      const base = document.getElementById("apiBase").value.replace(/\/+$/, "");
+      const mode = document.getElementById("mode").value;
+      const raw = document.getElementById("payload").value.trim();
+      out.textContent = "Probing...";
+      badge.className = "badge";
+      badge.textContent = "RUNNING";
+      try {
+        let body;
+        if (mode === "source") body = { source: raw, target: "web-ui-source" };
+        else if (mode === "headers") body = { headers: JSON.parse(raw), target: "web-ui-headers" };
+        else body = { url: raw };
+        const res = await fetch(`${base}/api/audit/${mode}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        badge.textContent = data.verdict || `HTTP ${res.status}`;
+        badge.className = `badge ${data.verdict || ""}`;
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        badge.textContent = "ERROR";
+        badge.className = "badge FAIL";
+        out.textContent = String(err);
+      }
+    });
+  </script>
+</body>
+</html>
