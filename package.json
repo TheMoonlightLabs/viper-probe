@@ -1,0 +1,28 @@
+{
+  "name": "viper-probe",
+  "version": "1.0.0",
+  "description": "Zero-dependency red-team HTTP/API & Cloudflare Worker security auditor",
+  "type": "module",
+  "main": "src/auditor.js",
+  "exports": {
+    ".": "./src/auditor.js",
+    "./ssrf": "./src/ssrf.js",
+    "./worker": "./worker/index.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/auditor.test.mjs"
+  },
+  "keywords": [
+    "security",
+    "red-team",
+    "auditor",
+    "cloudflare-workers",
+    "http-headers",
+    "static-analysis",
+    "ssrf"
+  ],
+  "license": "MIT"
+}
