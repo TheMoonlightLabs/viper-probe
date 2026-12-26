@@ -261,8 +261,26 @@ export default {
       return jsonResponse({
         status: "ok",
         service: "viper-probe",
-        version: "1.0.0",
+        version: "1.1.0",
         timestamp: new Date().toISOString(),
+      });
+    }
+
+    if (request.method === "GET" && path === "/openapi.json") {
+      return jsonResponse({
+        openapi: "3.1.0",
+        info: {
+          title: "ViperProbe Red-Team Security Auditor API",
+          version: "1.1.0",
+          description: "Zero-dep red-team HTTP header auditor, JS/Worker static sink scanner, and SSRF-guarded live prober with deterministic SHA-256 receipts.",
+        },
+        servers: [{ url: "https://an-viper-viper-probe.moonlightlabs.workers.dev" }],
+        paths: {
+          "/health": { get: { summary: "Service health check", responses: { "200": { description: "OK" } } } },
+          "/api/audit/headers": { post: { summary: "Audit HTTP response headers & CORS", responses: { "200": { description: "Audit report with SHA-256 fingerprint" }, "400": { description: "Bad JSON" }, "413": { description: "Payload > 100 KiB" } } } },
+          "/api/audit/source": { post: { summary: "Static red-team scan of JS/Worker source", responses: { "200": { description: "Audit report with SHA-256 fingerprint" }, "400": { description: "Bad JSON" }, "413": { description: "Payload > 100 KiB" } } } },
+          "/api/audit/live": { post: { summary: "SSRF-guarded live public HTTPS probe", responses: { "200": { description: "Live audit report" }, "400": { description: "SSRF guard rejected URL" }, "502": { description: "Upstream timeout/error" } } } },
+        },
       });
     }
 
