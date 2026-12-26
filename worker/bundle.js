@@ -197,7 +197,7 @@ async function computeAuditReport(findings, target) {
   const fingerprint_sha256 = await sha256Hex(canonical);
   return {
     tool: "viper-probe",
-    version: "1.1.0",
+    version: "1.2.0",
     target,
     verdict,
     risk_score: score,
@@ -261,8 +261,23 @@ export default {
       return jsonResponse({
         status: "ok",
         service: "viper-probe",
-        version: "1.1.0",
+        version: "1.2.0",
         timestamp: new Date().toISOString(),
+      });
+    }
+
+    if (request.method === "GET" && path === "/.well-known/x402") {
+      return jsonResponse({
+        x402Version: 2,
+        service: "viper-probe",
+        version: "1.2.0",
+        pricing: "free",
+        openapi: "https://an-viper-viper-probe.moonlightlabs.workers.dev/openapi.json",
+        routes: [
+          { method: "POST", path: "/api/audit/headers", price_usd: 0, description: "HTTP header & CORS red-team audit" },
+          { method: "POST", path: "/api/audit/source", price_usd: 0, description: "JS/Worker static sink scanner" },
+          { method: "POST", path: "/api/audit/live", price_usd: 0, description: "SSRF-guarded live public HTTPS probe" },
+        ],
       });
     }
 
@@ -271,7 +286,7 @@ export default {
         openapi: "3.1.0",
         info: {
           title: "ViperProbe Red-Team Security Auditor API",
-          version: "1.1.0",
+          version: "1.2.0",
           description: "Zero-dep red-team HTTP header auditor, JS/Worker static sink scanner, and SSRF-guarded live prober with deterministic SHA-256 receipts.",
         },
         servers: [{ url: "https://an-viper-viper-probe.moonlightlabs.workers.dev" }],
