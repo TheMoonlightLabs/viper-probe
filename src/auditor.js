@@ -197,7 +197,7 @@ export async function computeAuditReport(findings, target) {
   const fingerprint_sha256 = await sha256Hex(canonical);
   return {
     tool: "viper-probe",
-    version: "1.0.0",
+    version: "1.1.0",
     target,
     verdict,
     risk_score: score,
